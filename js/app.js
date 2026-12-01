@@ -585,7 +585,9 @@
   const deckById = id => CO.decks.find(d => d.id === id);
   const base = d => d.kind === 'linux' ? '#/linux' : '#/course';
   const dIcon = d => d.kind === 'linux' ? 'penguin' : d.kind === 'ai' ? 'spark' : 'course';
-  const onChips = id => (CO.on[id] || []).map(l => `<span class="onchip ${/Unit/.test(l) ? 'unit' : /slides/.test(l) ? 'slides' : ''}">${esc(l)}</span>`).join('');
+  const chipCls = l => /Unit/.test(l) ? 'unit' : /Final/.test(l) ? 'final' : /slides/.test(l) ? 'slides' : '';
+  const onChips = id => (CO.on[id] || []).map(l => `<span class="onchip ${chipCls(l)}">${esc(l)}</span>`).join('');
+  const onFinal = id => (CO.final || []).includes(id);
   const DMODES = [['sheet', 'Review sheet', 'learn'], ['flash', 'Flash review', 'cards'], ['exam', 'Practice exam', 'ticket']];
   function courseView(id, mode, arg) {
     if (id === 'terminal') return terminalView();
@@ -608,11 +610,11 @@
   }
   function courseHome() {
     setTitle('NST 115 exam prep', 'course');
-    const units = [1, 2, 3, 4];
+    const units = [1, 2, 3, 4, 5];
     app.innerHTML = `<div class="pad">
-      <div class="mode-head"><p class="eyebrow">NST 115 · System Maintenance</p><h2>Exam prep by chapter</h2><p class="muted">Each chapter combines everything from its <b>quiz review</b> and its part of the <b>unit exam review</b>, answered from the textbook and your class materials. Badges show which test each item is on. The <b>AI unit</b> and <a href="#linux-unit">Linux unit</a> are at the bottom, kept separate from the Windows chapters.</p></div>
+      <div class="mode-head"><p class="eyebrow">NST 115 · System Maintenance</p><h2>Exam prep by chapter</h2><p class="muted">Each chapter combines everything from its <b>quiz review</b> and its part of the <b>unit exam review</b>, answered from the textbook and your class materials. Badges show which test each item is on, and a red <b>Final exam</b> badge marks the ${(CO.final || []).length} items on the final review. The <b>AI unit</b> and <a href="#linux-unit">Linux unit</a> are at the bottom, kept separate from the Windows chapters.</p></div>
       ${units.map(u => { const ds = CO.decks.filter(d => d.kind === 'chapter' && d.unit === u); return `<h3 class="part-h">Chapters ${ds[0].num}-${ds[ds.length - 1].num} <span class="muted">· Unit Exam ${u}</span></h3><div class="tiles chtiles">${ds.map(chTile).join('')}</div>`; }).join('')}
-      <h3 class="part-h">Chapters 13-14</h3><div class="tiles chtiles">${CO.decks.filter(d => d.kind === 'chapter' && !d.unit).map(chTile).join('')}</div>
+      ${(ds => ds.length ? `<h3 class="part-h">${ds.length > 1 ? `Chapters ${ds[0].num}-${ds[ds.length - 1].num}` : `Chapter ${ds[0].num}`} <span class="muted">· Final exam only</span></h3><div class="tiles chtiles">${ds.map(chTile).join('')}</div>` : '')(CO.decks.filter(d => d.kind === 'chapter' && !d.unit))}
       <h3 class="part-h linux-h ai-h">${icon('spark')}AI unit <span class="muted">· AI test review</span></h3><div class="tiles">${CO.decks.filter(d => d.kind === 'ai').map(d => { const p = deckPct(d), b = cS().best[d.id]; return `<a class="tile deck" href="#/course/${d.id}"><span class="tile-ic ai">${icon('spark')}</span><span class="tile-txt"><small>${esc(d.sub)} · ${d.terms.length} items</small><b>${esc(d.title)}</b>${b !== undefined ? `<small>Practice exam best ${b}%</small>` : ''}</span>${ring(p, `AI unit: ${p}% mastered`)}</a>`; }).join('')}</div>
       <h3 class="part-h linux-h" id="linux-unit">${icon('penguin')}Linux unit <span class="muted">· also on the exam</span></h3><div class="tiles linuxtiles">${linuxTiles()}</div>
       <p class="fine">Answers tagged <b>Book ch.</b> come from <i>Windows 11 Inside Out</i>; <b>Class materials</b> from your slides, handouts, the assigned article and video; <b>General knowledge</b> items aren't covered in either, so compare them with your notes. Progress is saved in this browser.</p></div>`;
@@ -620,7 +622,7 @@
   app.addEventListener('click', e => { const a = e.target.closest('a[href="#linux-unit"]'); if (a) { e.preventDefault(); const h = $('#linux-unit'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
   function chTile(d) {
     const p = deckPct(d), b = cS().best[d.id];
-    return `<a class="tile deck" href="#/course/${d.id}"><span class="tile-ic chapter"><span class="cnum">${d.num}</span></span><span class="tile-txt"><small>Chapter ${d.num} · ${d.terms.length} items</small><b>${esc(d.sub)}</b><span class="tchips">${(d.tests || []).map(t => `<span class="onchip ${/Unit/.test(t) ? 'unit' : /slides/.test(t) ? 'slides' : ''}">${esc(t)}</span>`).join('')}</span>${b !== undefined ? `<small>Practice exam best ${b}%</small>` : ''}</span>${ring(p, `${d.sub}: ${p}% of items mastered`)}</a>`;
+    return `<a class="tile deck" href="#/course/${d.id}"><span class="tile-ic chapter"><span class="cnum">${d.num}</span></span><span class="tile-txt"><small>Chapter ${d.num} · ${d.terms.length} items</small><b>${esc(d.sub)}</b><span class="tchips">${(d.tests || []).map(t => `<span class="onchip ${chipCls(t)}">${esc(t)}</span>`).join('')}</span>${b !== undefined ? `<small>Practice exam best ${b}%</small>` : ''}</span>${ring(p, `${d.sub}: ${p}% of items mastered`)}</a>`;
   }
   function linuxTile(d) { const p = deckPct(d); return `<a class="tile deck" href="#/linux/${d.id}"><span class="tile-ic linux">${icon('penguin')}</span><span class="tile-txt"><small>${esc(d.sub)}</small><b>${esc(d.title)}</b><small>${d.terms.length} items${cS().best[d.id] !== undefined ? ` · exam best ${cS().best[d.id]}%` : ''}</small></span>${ring(p, `${d.title}: ${p}% mastered`)}</a>`; }
   function linuxTiles() {
@@ -634,13 +636,15 @@
       <div class="tiles">${linuxTiles()}</div></div>`;
   }
   function sheetMode(d, body, arg) {
-    body.innerHTML = `<div class="pad"><div class="mode-head"><h2>${esc(d.kind === 'chapter' ? `Chapter ${d.num}: ${d.sub}` : d.title)}</h2><p class="muted">${d.kind === 'chapter' ? 'Quiz items first, then the rest of the unit exam items for this chapter.' : 'Items in your instructor\'s order.'} Turn on <b>Recall mode</b> to hide the answers, say each one from memory, reveal, then mark it.</p></div>
+    body.innerHTML = `<div class="pad"><div class="mode-head"><h2>${esc(d.kind === 'chapter' ? `Chapter ${d.num}: ${d.sub}` : d.title)}</h2><p class="muted">${d.kind === 'chapter' ? (d.unit ? 'Quiz items first, then the rest of the unit exam items for this chapter, then any final exam items that weren\'t on either.' : 'Final exam items for this chapter.') : 'Items in your instructor\'s order.'} Turn on <b>Recall mode</b> to hide the answers, say each one from memory, reveal, then mark it.</p></div>
       ${d.note ? `<div class="think">${icon('bulb')}<p><b>Heads up:</b> ${esc(d.note)}</p></div>` : ''}
-      <div class="recall-bar"><label class="switch"><input type="checkbox" id="recall"><span></span>Recall mode</label><small class="muted">${d.terms.filter(mastered).length}/${d.terms.length} marked "Got it"</small></div>
-      ${d.terms.map((id, i) => { const t = CO.terms[id]; return `<article class="sec card item" id="t-${id}" tabindex="-1"><h2><span class="secnum">${i + 1}</span>${esc(t.t)}</h2><div class="ans prose">${paras(t.a)}</div><button type="button" class="reveal btn ghost" data-act="show">${icon('eye')}Show answer</button><div class="sec-foot"><span class="src">${onChips(id)}${esc(srcTag(t.s))}</span><span class="row"><button class="btn mini ${(cS().m[id] || 0) === 1 ? 'on-bad' : ''}" type="button" data-act="mark" data-id="${id}" data-v="1">Again</button><button class="btn mini ${mastered(id) ? 'on-good' : ''}" type="button" data-act="mark" data-id="${id}" data-v="2">${icon('check')}Got it</button></span></div></article>`; }).join('')}
+      <div class="recall-bar"><label class="switch"><input type="checkbox" id="recall"><span></span>Recall mode</label>${d.terms.some(onFinal) && !d.terms.every(onFinal) ? `<label class="switch"><input type="checkbox" id="finonly"><span></span>Final exam items only (${d.terms.filter(onFinal).length})</label>` : ''}<small class="muted">${d.terms.filter(mastered).length}/${d.terms.length} marked "Got it"</small></div>
+      ${d.terms.map((id, i) => { const t = CO.terms[id]; return `<article class="sec card item${onFinal(id) ? ' fin' : ''}" id="t-${id}" tabindex="-1"><h2><span class="secnum">${i + 1}</span>${esc(t.t)}</h2><div class="ans prose">${paras(t.a)}</div><button type="button" class="reveal btn ghost" data-act="show">${icon('eye')}Show answer</button><div class="sec-foot"><span class="src">${onChips(id)}${esc(srcTag(t.s))}</span><span class="row"><button class="btn mini ${(cS().m[id] || 0) === 1 ? 'on-bad' : ''}" type="button" data-act="mark" data-id="${id}" data-v="1">Again</button><button class="btn mini ${mastered(id) ? 'on-good' : ''}" type="button" data-act="mark" data-id="${id}" data-v="2">${icon('check')}Got it</button></span></div></article>`; }).join('')}
       <div class="nextbar"><a class="btn primary" href="${base(d)}/${d.id}/exam">${icon('ticket')}Take the practice exam</a></div></div>`;
     const rc = $('#recall');
     rc.addEventListener('change', () => { body.classList.toggle('recall', rc.checked); $$('.item', body).forEach(x => x.classList.remove('shown')); });
+    const fo = $('#finonly');
+    if (fo) fo.addEventListener('change', () => { body.classList.toggle('finonly', fo.checked); $$('.secs a').forEach(a => { a.parentNode.hidden = fo.checked && !onFinal(a.getAttribute('href').split('/').pop()); }); });
     body.onclick = e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       if (b.dataset.act === 'show') b.closest('.item').classList.add('shown');
@@ -652,7 +656,7 @@
         $('.recall-bar small', body).textContent = `${d.terms.filter(mastered).length}/${d.terms.length} marked "Got it"`;
       }
     };
-    body.classList.remove('recall');
+    body.classList.remove('recall', 'finonly');
     if (arg) { const t = $(`#t-${arg}`); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } }
   }
   function flashMode(d, body) {
