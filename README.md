@@ -56,7 +56,9 @@ Every study mode follows one rule: **you find the answer yourself first.** A wro
 The main site covers **all** of the material, including everything on the class review sheets: each chapter ends with a **Class review topics** lesson (and matching flashcards), and Chapter 18 includes the full Linux unit. The Exam prep tab is the focused version: **only** items from the quiz, test and exam reviews.
 
 A separate tab (graduation-cap icon on the taskbar) built from the NST 115 review sheets, **organized by chapter only**:
-- **Chapters 1-14**: each chapter combines its quiz review (Quizzes 1-14) and its part of the unit exam review (Unit Exams 1-4). Every item is answered from the textbook and class materials, with badges showing which test it's on (**Quiz 8**, **Unit Exam 3**) and a source tag (book chapter, class materials, or general knowledge to check against notes)
+- **Chapters 1-15**: each chapter combines its quiz review (Quizzes 1-15) and its part of the unit exam review (Unit Exams 1-5). Every item is answered from the textbook and class materials, with badges showing which test it's on (**Quiz 8**, **Unit Exam 3**) and a source tag (book chapter, class materials, or general knowledge to check against notes)
+- **Chapter 15** (troubleshooting, backup and recovery) is built from the Quiz 15 review and the Ch 15 and System Image Recovery slides, including the step-by-step system image restore
+- **Final exam**: every item on the final review carries a red **Final exam** badge in the chapter where it already lives, and each chapter has a **Final exam items only** switch. Final items that weren't on an earlier review join their chapter, and **Chapter 16** (registry hives, PowerShell, registry editing and data types, Task Scheduler, Group Policy) covers the final-only topics and the articles linked with the final review
 - **Review sheet** with Recall mode (answers hidden until you've said them), **Flash review**, and a **Practice exam** that tells you what a wrong pick actually is but never reveals the right one
 
 ### AI unit

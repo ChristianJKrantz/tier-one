@@ -18,7 +18,7 @@ C.decks.forEach(d => {
   d.terms.forEach(id => check(C.terms[id], `${d.id} refers to missing item ${id}`));
   check(new Set(d.terms).size === d.terms.length, `${d.id} lists an item twice`);
 });
-[...Array.from({ length: 14 }, (_, i) => 'ch' + (i + 1)), 'lx1', 'lx2', 'lx3', 'lx25'].forEach(id => check(C.decks.some(d => d.id === id), `missing deck ${id}`));
+[...Array.from({ length: 16 }, (_, i) => 'ch' + (i + 1)), 'lx1', 'lx2', 'lx3', 'lx25'].forEach(id => check(C.decks.some(d => d.id === id), `missing deck ${id}`));
 C.terminal.forEach((r, i) => {
   check(r.length === 4 && r[1].length, `terminal ${i} malformed`);
   [r[2], r[3]].forEach((h, k) => r[1].forEach(a => check(!h.replace(/\s+/g, '').includes(a.replace(/\s+/g, '')) || a.length < 3, `terminal ${i} hint ${k + 1} contains "${a}"`)));
